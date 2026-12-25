@@ -242,7 +242,12 @@ function verifyNoPlaintextLeaks(): void {
         if (!/\.(json|js|html|css|txt|xml)$/i.test(entry.name)) continue;
         const content = fs.readFileSync(full, 'utf8');
         for (const r of recipients) {
-          if (content.includes(r.recipientName) || content.includes(`Dear ${r.recipientName}`)) {
+          const isShortAscii = /^[A-Za-z0-9 ]{1,4}$/.test(r.recipientName);
+          const hasGreeting = content.includes(`Dear ${r.recipientName}`);
+          const hasName = isShortAscii
+            ? new RegExp(`(?<![A-Za-z0-9+/=_-])${r.recipientName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9+/=_-])`).test(content)
+            : content.includes(r.recipientName);
+          if (hasGreeting || (!entry.name.endsWith('.enc.json') && hasName) || (!isShortAscii && hasName)) {
             console.error(`LEAK: recipient name "${r.recipientName}" found in plaintext at ${full}`);
             leaks++;
           }
