@@ -13,6 +13,20 @@ import type {
   PageViewMode,
 } from './types/card';
 
+const PUBLIC_DEAR_ALL_CARD: DecryptedCardPayload = {
+  v: 1,
+  id: 'public-dear-all',
+  recipientName: 'All',
+  greeting: 'Dear All,',
+  paragraphs: [
+    'Merry Christmas! Wishing everyone a wonderful holiday filled with warmth, laughter, good health and peace. May the coming year bring you happiness, smooth progress and many bright memories.',
+  ],
+  closing: 'Best regards,',
+  date: '25 December 2026',
+  themeId: 'pine-gold',
+  backNote: 'From Tommy',
+};
+
 type LoadStatus =
   | { state: 'loading' }
   | { state: 'ready'; payload: DecryptedCardPayload }
@@ -72,13 +86,21 @@ export function App() {
     setIsCardOpen(false);
     setPageViewMode('both');
 
+    const trimmedHash = hash.replace(/^#\/?/, '').trim();
+    // Public homepage (no card route): display the festive "Dear All" 3D Christmas card
+    // with NO private recipient data and NO standalone signature asset.
+    if (!trimmedHash) {
+      setLoadStatus({ state: 'ready', payload: PUBLIC_DEAR_ALL_CARD });
+      return;
+    }
+
     const route = parseCardHash(hash);
     if (!route) {
       setLoadStatus({
         state: 'error',
-        title: 'Private Christmas Card',
+        title: 'Unable to Open Card',
         message:
-          'This page hosts private, personalized Christmas cards. Please open the full personal link sent to you.',
+          'This card link is incomplete or invalid. Please check the exact link you received, or return to the main greeting card.',
       });
       return;
     }
@@ -284,6 +306,7 @@ export function App() {
         volume={volume}
         isFallback2D={useFallback2D}
         onStartOpen={handleStartOpen}
+        onOpenCard={handleToggleCardOpen}
         onSelectPage={handleSelectPage}
         onCloseCard={handleCloseCard}
         onReplay={handleReplay}

@@ -23,6 +23,7 @@ interface CardHUDProps {
   volume: number;
   isFallback2D: boolean;
   onStartOpen: () => void;
+  onOpenCard: () => void;
   onSelectPage: (mode: PageViewMode) => void;
   onCloseCard: () => void;
   onReplay: () => void;
@@ -42,6 +43,7 @@ export function CardHUD({
   volume,
   isFallback2D,
   onStartOpen,
+  onOpenCard,
   onSelectPage,
   onCloseCard,
   onReplay,
@@ -111,6 +113,31 @@ export function CardHUD({
         </div>
       </header>
 
+      {/* Floating Interactive Tap Cue right over the 3D Envelope / Card */}
+      {stage === 'sealed' && (
+        <button
+          type="button"
+          className="center-tap-cue"
+          onClick={onStartOpen}
+          aria-label="Tap to open envelope"
+        >
+          <span className="center-tap-ring" aria-hidden="true" />
+          <span className="center-tap-label">Tap to Open Envelope · 點擊拆封</span>
+        </button>
+      )}
+
+      {stage === 'presenting' && !isCardOpen && (
+        <button
+          type="button"
+          className="center-tap-cue is-card-cue"
+          onClick={onOpenCard}
+          aria-label="Tap card to open"
+        >
+          <span className="center-tap-ring" aria-hidden="true" />
+          <span className="center-tap-label">Tap Card to Open · 點擊打開賀卡</span>
+        </button>
+      )}
+
       {/* Mid-Screen Floating Left/Right Page Navigation Arrows */}
       {stage === 'opened' && isCardOpen && pageViewMode === 'right' && (
         <button
@@ -136,22 +163,10 @@ export function CardHUD({
         </button>
       )}
 
-      {/* Bottom Floating Interactive Hints & Opened Page Switcher */}
+      {/* Bottom Floating Subtle Gesture Cue & Opened Page Switcher */}
       <footer className="hud-bottom">
-        {stage === 'sealed' && (
-          <button
-            type="button"
-            className="floating-hint is-clickable"
-            onClick={onStartOpen}
-            aria-label="Tap envelope to open"
-          >
-            <span className="floating-dot" aria-hidden="true" />
-            <span>
-              {isFallback2D
-                ? 'Tap envelope to open'
-                : 'Tap envelope to open · Move to tilt'}
-            </span>
-          </button>
+        {stage === 'sealed' && !isFallback2D && (
+          <p className="hud-subtle-cue">Move cursor or tilt to view envelope</p>
         )}
 
         {stage === 'opening' && (
@@ -160,15 +175,8 @@ export function CardHUD({
           </div>
         )}
 
-        {stage === 'presenting' && !isCardOpen && (
-          <div className="floating-hint">
-            <span className="floating-dot" aria-hidden="true" />
-            <span>
-              {isFallback2D
-                ? 'Tap card to open'
-                : 'Tap card to open · Drag to rotate & view back'}
-            </span>
-          </div>
+        {stage === 'presenting' && !isCardOpen && !isFallback2D && (
+          <p className="hud-subtle-cue">Drag to rotate 360° &amp; view back</p>
         )}
 
         {stage === 'opened' && isCardOpen && (

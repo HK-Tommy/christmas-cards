@@ -553,6 +553,82 @@ body,
   }
 }
 
+/* Floating On-Object Tap Cue (Envelope & Closed Card) */
+.center-tap-cue {
+  position: fixed;
+  left: 50%;
+  top: 67%;
+  transform: translate(-50%, -50%);
+  z-index: 18;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 198, 135, 0.58);
+  background: rgba(12, 19, 28, 0.62);
+  backdrop-filter: blur(12px);
+  color: #fff2d6;
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(229, 198, 135, 0.22);
+  animation: cueFloat 2.4s ease-in-out infinite;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.center-tap-cue.is-card-cue {
+  top: 72%;
+}
+
+.center-tap-cue:hover,
+.center-tap-cue:focus-visible {
+  background: rgba(24, 38, 32, 0.8);
+  border-color: rgba(229, 198, 135, 0.9);
+  outline: none;
+}
+
+.center-tap-ring {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(229, 198, 135, 0.95);
+}
+
+.center-tap-ring::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(229, 198, 135, 0.75);
+  animation: ringPulse 1.8s ease-out infinite;
+}
+
+@keyframes cueFloat {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-6px);
+  }
+}
+
+@keyframes ringPulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
 /* Mid-Screen Side Edge Navigation Arrows */
 .edge-arrow {
   position: fixed;
@@ -614,6 +690,8 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .floating-hint,
   .floating-dot,
+  .center-tap-cue,
+  .center-tap-ring::after,
   .edge-arrow-left,
   .edge-arrow-right {
     animation: none;
