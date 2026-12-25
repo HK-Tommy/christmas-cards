@@ -5,6 +5,7 @@ import { CardHUD } from './components/CardHUD';
 import { ErrorState } from './components/ErrorState';
 import { FallbackCardView } from './components/FallbackCardView';
 import { decryptCardEnvelope, parseCardHash } from './crypto/cardCrypto';
+import { PUBLIC_DEAR_ALL_CARD } from './data/publicDearAllCard';
 import { getTheme } from './themes/cardThemes';
 import type {
   CardStage,
@@ -12,20 +13,6 @@ import type {
   EncryptedCardEnvelope,
   PageViewMode,
 } from './types/card';
-
-const PUBLIC_DEAR_ALL_CARD: DecryptedCardPayload = {
-  v: 1,
-  id: 'public-dear-all',
-  recipientName: 'All',
-  greeting: 'Dear All,',
-  paragraphs: [
-    'Merry Christmas! Wishing everyone a wonderful holiday filled with warmth, laughter, good health and peace. May the coming year bring you happiness, smooth progress and many bright memories.',
-  ],
-  closing: 'Best regards,',
-  date: '25 December 2026',
-  themeId: 'pine-gold',
-  backNote: 'From Tommy',
-};
 
 type LoadStatus =
   | { state: 'loading' }
