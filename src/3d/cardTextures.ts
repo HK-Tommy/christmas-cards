@@ -878,7 +878,7 @@ export async function createCardTextureSet(
   ilCtx.fillStyle = theme.insideAccentColor;
   ilCtx.globalAlpha = 0.9;
   ilCtx.font = '400 72px "Great Vibes", "Cormorant Garamond", cursive';
-  ilCtx.fillText("Season's Greetings", 500, 995);
+  ilCtx.fillText('Merry Christmas', 500, 995);
 
   ilCtx.strokeStyle = theme.insideAccentColor;
   ilCtx.globalAlpha = 0.45;

@@ -93,7 +93,7 @@ export function FallbackCardView({
               color: theme.insideAccentColor,
             }}
           >
-            <p className="fallback-left-title">Season&apos;s Greetings</p>
+            <p className="fallback-left-title">Merry Christmas</p>
             <p className="fallback-left-sub">PEACE · JOY · WARMTH</p>
             <p className="fallback-left-note">Wishing you bright moments all season long</p>
           </div>
