@@ -777,7 +777,8 @@ export async function createCardTextureSet(
   cCtx.arc(500, 495, 260, 0, Math.PI * 2);
   cCtx.fill();
 
-  drawMotif(cCtx, theme.motif, 500, 490, theme.foilColor);
+  // Unified Christmas tree centerpiece inside the arch on every card cover
+  drawMotif(cCtx, 'tree', 500, 490, theme.foilColor);
 
   // Subtle foil glow behind Merry Christmas!
   const textGlow = cCtx.createRadialGradient(500, 912, 10, 500, 912, 320);
@@ -865,8 +866,9 @@ export async function createCardTextureSet(
   ilCtx.restore();
 
   ilCtx.save();
-  ilCtx.globalAlpha = 0.55;
-  drawMotif(ilCtx, theme.motif, 500, 550, theme.insideAccentColor);
+  ilCtx.globalAlpha = 0.62;
+  // Unified Christmas tree illustration on the inside left page of every card
+  drawMotif(ilCtx, 'tree', 500, 550, theme.insideAccentColor);
   ilCtx.restore();
 
   drawSnowflakeSmall(ilCtx, 210, 320, 20, theme.insideAccentColor, 0.28);
