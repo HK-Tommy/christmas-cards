@@ -2,6 +2,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  MailOpen,
   Music,
   Pause,
   RotateCcw,
@@ -113,19 +114,6 @@ export function CardHUD({
         </div>
       </header>
 
-      {/* Floating Interactive Tap Cue right over the 3D Envelope / Card */}
-      {stage === 'sealed' && (
-        <button
-          type="button"
-          className="center-tap-cue"
-          onClick={onStartOpen}
-          aria-label="Tap to open envelope"
-        >
-          <span className="center-tap-ring" aria-hidden="true" />
-          <span className="center-tap-label">Tap to Open Envelope · 點擊拆封</span>
-        </button>
-      )}
-
       {stage === 'presenting' && !isCardOpen && (
         <button
           type="button"
@@ -165,6 +153,18 @@ export function CardHUD({
 
       {/* Bottom Floating Subtle Gesture Cue & Opened Page Switcher */}
       <footer className="hud-bottom">
+        {stage === 'sealed' && (
+          <button
+            type="button"
+            className="center-tap-cue is-envelope-cue"
+            onClick={onStartOpen}
+            aria-label="Tap to open envelope"
+          >
+            <MailOpen size={17} aria-hidden="true" />
+            <span className="center-tap-label">Tap to Open Envelope · 點擊拆封</span>
+          </button>
+        )}
+
         {stage === 'sealed' && !isFallback2D && (
           <p className="hud-subtle-cue">Move cursor or tilt to view envelope</p>
         )}

@@ -599,7 +599,7 @@ export async function createCardTextureSet(
   efCtx.stroke();
   efCtx.restore();
 
-  // Recipient name centerpiece (shifted slightly lower so it sits beautifully below the ribbon/seal)
+  // Recipient name centerpiece (shifted slightly lower so it sits beautifully below the seal)
   efCtx.fillStyle = theme.coverTextColor;
   efCtx.textAlign = 'center';
   efCtx.font = 'italic 500 28px "Cormorant Garamond", "Noto Serif TC", Georgia, serif';

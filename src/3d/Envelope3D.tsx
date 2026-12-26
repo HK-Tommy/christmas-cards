@@ -16,6 +16,8 @@ interface Envelope3DProps {
 const ENV_W = 3.35;
 const ENV_H = 2.28;
 const ENV_D = 0.095;
+const SEAL_Y = ENV_H / 2 - 1;
+const SEAL_SCALE = 0.68;
 
 export function Envelope3D({
   textures,
@@ -28,7 +30,7 @@ export function Envelope3D({
   const groupRef = useRef<THREE.Group>(null);
   const flapRef = useRef<THREE.Group>(null);
   const sealRef = useRef<THREE.Group>(null);
-  const bowRef = useRef<THREE.Group>(null);
+  const sealGlintRef = useRef<THREE.Group>(null);
   const orbitMotesRef = useRef<THREE.Points>(null);
   const [hovered, setHovered] = useState(false);
 
@@ -149,22 +151,23 @@ export function Envelope3D({
       flapRef.current.rotation.x = -eased * Math.PI * 0.94;
     }
 
-    // Wax seal & ribbon bow release + lift off smoothly
+    // Lift the seal away as the flap opens
     if (sealRef.current) {
       const sealPhase = Math.min(1, openProgress / 0.2);
       const easedSeal = 1 - Math.pow(1 - sealPhase, 2);
       sealRef.current.position.z = ENV_D / 2 + 0.036 + easedSeal * 0.34;
-      sealRef.current.position.y = ENV_H / 2 - 1.05 + easedSeal * 0.12;
+      sealRef.current.position.y = SEAL_Y + easedSeal * 0.12;
       sealRef.current.rotation.z = easedSeal * 0.35;
-      sealRef.current.scale.setScalar(Math.max(0.001, 1 - easedSeal * 0.95));
+      const restingScale = hovered ? 0.74 : SEAL_SCALE;
+      const targetScale = Math.max(0.001, restingScale * (1 - easedSeal * 0.95));
+      sealRef.current.scale.setScalar(
+        THREE.MathUtils.lerp(sealRef.current.scale.x, targetScale, dt * 14),
+      );
       sealRef.current.visible = sealPhase < 0.96;
     }
 
-    if (bowRef.current) {
-      const bowPhase = Math.min(1, openProgress / 0.22);
-      bowRef.current.scale.setScalar(Math.max(0.001, 0.84 * (1 - bowPhase)));
-      bowRef.current.position.z = ENV_D / 2 + 0.024 + bowPhase * 0.18;
-      bowRef.current.visible = bowPhase < 0.95;
+    if (sealGlintRef.current) {
+      sealGlintRef.current.rotation.z = reducedMotion ? Math.PI / 5 : t * 1.25;
     }
 
     if (orbitMotesRef.current && !reducedMotion) {
@@ -248,12 +251,6 @@ export function Envelope3D({
         <meshStandardMaterial map={textures.envelopeFront} roughness={0.72} metalness={0.12} />
       </mesh>
 
-      {/* Luxury Satin Ribbon Band (horizontal trim along upper third) */}
-      <mesh position={[0, 0.14, ENV_D / 2 + 0.011]}>
-        <boxGeometry args={[ENV_W + 0.012, 0.085, 0.009]} />
-        <meshStandardMaterial color={theme.ribbonColor} roughness={0.28} metalness={0.65} />
-      </mesh>
-
       {/* Hinged Sculpted Top Flap with Gold Rim & Inner Foil Liner */}
       <group ref={flapRef} position={[0, ENV_H / 2 - 0.004, ENV_D / 2 + 0.014]}>
         <mesh geometry={flapGeo} castShadow receiveShadow>
@@ -270,49 +267,45 @@ export function Envelope3D({
         </mesh>
       </group>
 
-      {/* 3D Double-Loop Satin Bow behind the Snowman Wax Seal */}
-      <group ref={bowRef} position={[0, ENV_H / 2 - 1.04, ENV_D / 2 + 0.024]} scale={0.84}>
-        {/* Outer satin loops */}
-        <mesh position={[-0.28, 0.05, 0]} rotation={[0.12, 0.18, 0.36]} scale={[1.25, 0.72, 1]}>
-          <torusGeometry args={[0.16, 0.036, 12, 28]} />
-          <meshStandardMaterial color={theme.ribbonColor} roughness={0.26} metalness={0.6} />
+      {/* Enamel seal button with a raised gold rim and engraved studs */}
+      <group ref={sealRef} position={[0, SEAL_Y, ENV_D / 2 + 0.036]} scale={SEAL_SCALE}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.219, 0.232, 0.042, 64]} />
+          <meshStandardMaterial color="#976032" roughness={0.34} metalness={0.56} />
         </mesh>
-        <mesh position={[0.28, 0.05, 0]} rotation={[0.12, -0.18, -0.36]} scale={[1.25, 0.72, 1]}>
-          <torusGeometry args={[0.16, 0.036, 12, 28]} />
-          <meshStandardMaterial color={theme.ribbonColor} roughness={0.26} metalness={0.6} />
+        <mesh position={[0, 0, 0.025]} rotation={[-Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.19, 0.21, 0.024, 64]} />
+          <meshPhysicalMaterial color={theme.waxSealColor} roughness={0.29} clearcoat={0.82} />
         </mesh>
-        {/* Inner smaller loops for fullness */}
-        <mesh position={[-0.17, 0.02, 0.01]} rotation={[0, 0.15, 0.18]} scale={[1.1, 0.62, 1]}>
-          <torusGeometry args={[0.12, 0.026, 10, 22]} />
-          <meshStandardMaterial color={theme.foilColor} roughness={0.24} metalness={0.72} />
+        <mesh position={[0, 0, 0.028]}>
+          <torusGeometry args={[0.213, 0.011, 12, 64]} />
+          <meshStandardMaterial color={theme.foilColor} emissive={theme.foilColor} emissiveIntensity={0.18} roughness={0.27} metalness={0.55} />
         </mesh>
-        <mesh position={[0.17, 0.02, 0.01]} rotation={[0, -0.15, -0.18]} scale={[1.1, 0.62, 1]}>
-          <torusGeometry args={[0.12, 0.026, 10, 22]} />
-          <meshStandardMaterial color={theme.foilColor} roughness={0.24} metalness={0.72} />
+        <mesh position={[0, 0, 0.038]}>
+          <torusGeometry args={[0.156, 0.003, 8, 64]} />
+          <meshBasicMaterial color={theme.foilColor} transparent opacity={0.7} />
         </mesh>
-        {/* Hanging satin ribbon tails */}
-        <mesh position={[-0.13, -0.22, -0.004]} rotation={[0, 0, -0.28]}>
-          <boxGeometry args={[0.075, 0.34, 0.01]} />
-          <meshStandardMaterial color={theme.ribbonColor} roughness={0.28} metalness={0.58} />
-        </mesh>
-        <mesh position={[0.13, -0.22, -0.004]} rotation={[0, 0, 0.28]}>
-          <boxGeometry args={[0.075, 0.34, 0.01]} />
-          <meshStandardMaterial color={theme.ribbonColor} roughness={0.28} metalness={0.58} />
-        </mesh>
-      </group>
-
-      {/* Refined Smaller Glossy 3D Wax Seal with Gold Bevel & Cute Snowman Emblem */}
-      <group ref={sealRef} position={[0, ENV_H / 2 - 1.04, ENV_D / 2 + 0.036]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <cylinderGeometry args={[0.165, 0.185, 0.034, 36]} />
-          <meshStandardMaterial color={theme.waxSealColor} roughness={0.26} metalness={0.22} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.017]}>
-          <torusGeometry args={[0.125, 0.015, 14, 36]} />
-          <meshStandardMaterial color={theme.foilColor} roughness={0.22} metalness={0.82} />
-        </mesh>
+        {Array.from({ length: 16 }, (_, index) => {
+          const angle = (index / 16) * Math.PI * 2;
+          return (
+            <mesh
+              key={index}
+              position={[Math.cos(angle) * 0.176, Math.sin(angle) * 0.176, 0.039]}
+              rotation={[0, 0, angle + Math.PI / 4]}
+            >
+              <boxGeometry args={[0.01, 0.01, 0.006]} />
+              <meshStandardMaterial color={theme.foilColor} emissive={theme.foilColor} emissiveIntensity={0.24} metalness={0.48} />
+            </mesh>
+          );
+        })}
+        <group ref={sealGlintRef} position={[0, 0, 0.042]}>
+          <mesh>
+            <torusGeometry args={[0.213, 0.0035, 8, 20, Math.PI / 3]} />
+            <meshBasicMaterial color="#fff4ce" toneMapped={false} />
+          </mesh>
+        </group>
         {/* Embossed 3D Snowman inside the seal */}
-        <group position={[0, -0.006, 0.013]}>
+        <group position={[0, -0.006, 0.038]} scale={0.816}>
           <mesh geometry={snowmanBodyGeo[0]}>
             <meshStandardMaterial color="#fffaf0" roughness={0.35} metalness={0.15} />
           </mesh>
