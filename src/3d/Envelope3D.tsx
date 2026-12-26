@@ -53,27 +53,44 @@ export function Envelope3D({
     return { flapGeo: geo, flapRimGeo: rim };
   }, []);
 
-  // Small 3D gold star shape embossed on the wax seal
-  const sealStarGeo = useMemo(() => {
-    const star = new THREE.Shape();
-    const outer = 0.095;
-    const inner = 0.04;
-    for (let i = 0; i < 16; i++) {
-      const r = i % 2 === 0 ? outer : inner;
-      const a = (i * Math.PI) / 8 - Math.PI / 2;
-      const x = Math.cos(a) * r;
-      const y = Math.sin(a) * r;
-      if (i === 0) star.moveTo(x, y);
-      else star.lineTo(x, y);
-    }
-    star.closePath();
-    return new THREE.ExtrudeGeometry(star, {
-      depth: 0.012,
+  // Cute 3D Snowman silhouette embossed on the wax seal button
+  const { snowmanBodyGeo, snowmanHatGeo, snowmanBrimGeo } = useMemo(() => {
+    const body = new THREE.Shape();
+    // Bottom snowball (radius 0.052 centered at y = -0.036) + upper snowball (radius 0.036 centered at y = 0.032)
+    body.absarc(0, -0.036, 0.052, 0, Math.PI * 2, false);
+    const head = new THREE.Shape();
+    head.absarc(0, 0.032, 0.036, 0, Math.PI * 2, false);
+
+    const extrudeOpts = {
+      depth: 0.01,
       bevelEnabled: true,
       bevelThickness: 0.002,
       bevelSize: 0.002,
-      bevelSegments: 1,
-    });
+      bevelSegments: 2,
+    };
+
+    const hat = new THREE.Shape();
+    hat.moveTo(-0.022, 0.064);
+    hat.lineTo(0.022, 0.064);
+    hat.lineTo(0.018, 0.102);
+    hat.lineTo(-0.018, 0.102);
+    hat.closePath();
+
+    const brim = new THREE.Shape();
+    brim.moveTo(-0.036, 0.058);
+    brim.lineTo(0.036, 0.058);
+    brim.lineTo(0.036, 0.066);
+    brim.lineTo(-0.036, 0.066);
+    brim.closePath();
+
+    return {
+      snowmanBodyGeo: [
+        new THREE.ExtrudeGeometry(body, extrudeOpts),
+        new THREE.ExtrudeGeometry(head, extrudeOpts),
+      ] as const,
+      snowmanHatGeo: new THREE.ExtrudeGeometry(hat, extrudeOpts),
+      snowmanBrimGeo: new THREE.ExtrudeGeometry(brim, extrudeOpts),
+    };
   }, []);
 
   // Orbiting subtle golden dust motes around the sealed envelope
@@ -145,7 +162,7 @@ export function Envelope3D({
 
     if (bowRef.current) {
       const bowPhase = Math.min(1, openProgress / 0.22);
-      bowRef.current.scale.setScalar(Math.max(0.001, 1 - bowPhase));
+      bowRef.current.scale.setScalar(Math.max(0.001, 0.84 * (1 - bowPhase)));
       bowRef.current.position.z = ENV_D / 2 + 0.024 + bowPhase * 0.18;
       bowRef.current.visible = bowPhase < 0.95;
     }
@@ -253,8 +270,8 @@ export function Envelope3D({
         </mesh>
       </group>
 
-      {/* 3D Double-Loop Satin Bow behind the Wax Seal */}
-      <group ref={bowRef} position={[0, ENV_H / 2 - 1.05, ENV_D / 2 + 0.024]}>
+      {/* 3D Double-Loop Satin Bow behind the Snowman Wax Seal */}
+      <group ref={bowRef} position={[0, ENV_H / 2 - 1.04, ENV_D / 2 + 0.024]} scale={0.84}>
         {/* Outer satin loops */}
         <mesh position={[-0.28, 0.05, 0]} rotation={[0.12, 0.18, 0.36]} scale={[1.25, 0.72, 1]}>
           <torusGeometry args={[0.16, 0.036, 12, 28]} />
@@ -284,20 +301,42 @@ export function Envelope3D({
         </mesh>
       </group>
 
-      {/* Sculpted Glossy 3D Wax Seal with Gold Bevel & Raised Star Emblem */}
-      <group ref={sealRef} position={[0, ENV_H / 2 - 1.05, ENV_D / 2 + 0.036]}>
+      {/* Refined Smaller Glossy 3D Wax Seal with Gold Bevel & Cute Snowman Emblem */}
+      <group ref={sealRef} position={[0, ENV_H / 2 - 1.04, ENV_D / 2 + 0.036]}>
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <cylinderGeometry args={[0.23, 0.26, 0.042, 36]} />
+          <cylinderGeometry args={[0.165, 0.185, 0.034, 36]} />
           <meshStandardMaterial color={theme.waxSealColor} roughness={0.26} metalness={0.22} />
         </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.02]}>
-          <torusGeometry args={[0.165, 0.02, 14, 36]} />
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.017]}>
+          <torusGeometry args={[0.125, 0.015, 14, 36]} />
           <meshStandardMaterial color={theme.foilColor} roughness={0.22} metalness={0.82} />
         </mesh>
-        {/* Raised 3D gold 8-point star stamped in the center */}
-        <mesh geometry={sealStarGeo} position={[0, 0, 0.016]}>
-          <meshStandardMaterial color={theme.foilColor} roughness={0.2} metalness={0.88} />
-        </mesh>
+        {/* Embossed 3D Snowman inside the seal */}
+        <group position={[0, -0.006, 0.013]}>
+          <mesh geometry={snowmanBodyGeo[0]}>
+            <meshStandardMaterial color="#fffaf0" roughness={0.35} metalness={0.15} />
+          </mesh>
+          <mesh geometry={snowmanBodyGeo[1]}>
+            <meshStandardMaterial color="#fffaf0" roughness={0.35} metalness={0.15} />
+          </mesh>
+          {/* Little scarf band */}
+          <mesh position={[0, 0.002, 0.009]}>
+            <boxGeometry args={[0.056, 0.014, 0.008]} />
+            <meshStandardMaterial color={theme.foilColor} roughness={0.25} metalness={0.75} />
+          </mesh>
+          {/* Snowman top hat */}
+          <mesh geometry={snowmanBrimGeo}>
+            <meshStandardMaterial color={theme.foilColor} roughness={0.22} metalness={0.82} />
+          </mesh>
+          <mesh geometry={snowmanHatGeo}>
+            <meshStandardMaterial color={theme.foilColor} roughness={0.22} metalness={0.82} />
+          </mesh>
+          {/* Tiny carrot nose */}
+          <mesh position={[0.016, 0.032, 0.014]} rotation={[0, 0, -Math.PI / 2]}>
+            <coneGeometry args={[0.006, 0.018, 8]} />
+            <meshStandardMaterial color="#e07a38" roughness={0.4} />
+          </mesh>
+        </group>
       </group>
     </group>
   );
